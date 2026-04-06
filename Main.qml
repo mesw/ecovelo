@@ -8,9 +8,11 @@ Window {
     title: "Speed Dial Demo"
     color: "#0d0d14"
 
+    readonly property bool isMobile: Screen.width / Screen.devicePixelRatio < 600
+
     Rectangle {
         anchors.fill: parent
-        anchors.margins: (parent.height+parent.width)/20
+        anchors.margins: isMobile ? 0 : (parent.height+parent.width)/20
         color: "transparent"
 
         SpeedDial {
@@ -20,7 +22,7 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             minimumValue: 10
             maximumValue: 210
-            stepSize: 10
+            stepSize: isMobile ? 20 : 10
             value: 80
             distance: distanceSlider.value
         }
