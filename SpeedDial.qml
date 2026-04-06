@@ -102,8 +102,8 @@ Item {
     Dial {
         id: dial
         anchors.centerIn: parent
-        width: parent.width * 0.75
-        height: parent.height * 0.75
+        width: parent.width * 0.77
+        height: parent.height * 0.77
 
         from: root.minimumValue
         to: root.maximumValue
@@ -134,22 +134,22 @@ Item {
 
                     rotation: currentAngle
 
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.topMargin: 15
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: 2
-                        height: 10
-                        color: "black"
-                    }
-
                     Text {
                         anchors.top: parent.top
-                        anchors.topMargin: 30
+                        anchors.topMargin: 5
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Math.round(tickValue).toString()
                         font.pixelSize: root.tickFontSize
                         rotation: -parent.currentAngle
+                    }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.topMargin: 28
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 2
+                        height: 10
+                        color: "black"
                     }
                 }
             }
