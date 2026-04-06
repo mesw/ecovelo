@@ -24,8 +24,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "white"
-        border.color: "black"
+        color: "#1a1a2e"
+        border.color: "#555"
         border.width: 2
         radius: 6
 
@@ -37,6 +37,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Math.round(slider.value) + root.unit
+                color: "white"
                 font.pixelSize: 16
                 font.bold: true
             }
@@ -53,6 +54,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.label
+                color: "white"
                 font.pixelSize: 14
             }
         }

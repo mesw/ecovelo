@@ -57,9 +57,9 @@ Item {
         anchors.centerIn: parent
         width: parent.width
         height: parent.height
-        color: "transparent"
+        color: "#0d0d14"
         radius: width / 2
-        border.color: "black"
+        border.color: "#555"
         border.width: 2
     }
 
@@ -93,8 +93,30 @@ Item {
                 text: root.formatDuration(durationMinutes)
                 font.pixelSize: 13
                 font.bold: index === 2
-                color: "#8B0000"
+                color: "white"
             }
+        }
+    }
+
+    // --- Tick marks on outer ring for each duration ---
+    Repeater {
+        model: root.showDurationRing && dial.value > 0 ? root.durationFactors.length : 0
+
+        Rectangle {
+            property real factorSpeed: dial.value * root.durationFactors[index]
+            property bool inRange: factorSpeed >= root.minimumValue && factorSpeed <= root.maximumValue
+            property real tickAngle: root.angleForSpeed(factorSpeed)
+            property real angleRad: (tickAngle - 90) * Math.PI / 180
+            property real tickRadius: root.width / 2 - 8
+
+            visible: inRange
+            width: 2
+            height: 12
+            color: index === 2 ? "#ff4040" : "white"
+            x: root.width / 2 + tickRadius * Math.cos(angleRad) - width / 2
+            y: root.height / 2 + tickRadius * Math.sin(angleRad) - height / 2
+            rotation: tickAngle
+            transformOrigin: Item.Center
         }
     }
 
@@ -115,9 +137,9 @@ Item {
             y: dial.topPadding
             width: dial.availableWidth
             height: dial.availableHeight
-            color: "transparent"
+            color: "#111827"
             radius: width / 2
-            border.color: "black"
+            border.color: "#445"
             border.width: 2
 
             Repeater {
@@ -141,6 +163,8 @@ Item {
                         text: Math.round(tickValue).toString()
                         font.pixelSize: root.tickFontSize
                         rotation: -parent.currentAngle
+                        color: "white"
+                        font.bold: true
                     }
 
                     Rectangle {
@@ -149,7 +173,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 2
                         height: 10
-                        color: "black"
+                        color: "white"
                     }
                 }
             }
@@ -158,30 +182,56 @@ Item {
         handle: Item {
             x: dial.background.x + dial.background.width / 2 - width / 2
             y: dial.background.y + dial.background.height / 2 - height / 2
-            width: 20
-            height: dial.background.height / 2 + 30
+            width: 40
+            height: dial.background.height*0.9
 
             rotation: dial.angle
 
-            Rectangle {
-                anchors.bottom: parent.verticalCenter
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 12
-                height: dial.background.height / 2 - 10
-                color: root.needleColor
-                border.color: root.needleBorderColor
-                border.width: 2
-                radius: 3
-            }
+            Canvas {
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
 
-            Rectangle {
-                anchors.centerIn: parent
-                width: 30
-                height: 30
-                color: root.needleColor
-                border.color: root.needleBorderColor
-                border.width: 2
-                radius: 15
+                    var cx = width / 2
+                    var cy = height / 2
+                    var tipY = 6
+                    var counterY = cy + 18
+
+                    // Needle side gradient (left-to-right highlight)
+                    var grad = ctx.createLinearGradient(cx - 10, 0, cx + 10, 0)
+                    grad.addColorStop(0,   "#8B0000")
+                    grad.addColorStop(0.5, "#ff4040")
+                    grad.addColorStop(1,   "#8B0000")
+
+                    // Tapered needle body with quadratic curves for smooth sides
+                    ctx.beginPath()
+                    ctx.moveTo(cx, tipY)
+                    ctx.quadraticCurveTo(cx - 9, cy - 5, cx - 9, cy)
+                    ctx.lineTo(cx - 4, counterY)
+                    ctx.lineTo(cx, counterY + 4)
+                    ctx.lineTo(cx + 4, counterY)
+                    ctx.lineTo(cx + 9, cy)
+                    ctx.quadraticCurveTo(cx + 9, cy - 5, cx, tipY)
+                    ctx.closePath()
+                    ctx.fillStyle = grad
+                    ctx.fill()
+                    ctx.strokeStyle = "#300"
+                    ctx.lineWidth = 1
+                    ctx.stroke()
+
+                    // Hub circle with radial gradient
+                    var hubGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 16)
+                    hubGrad.addColorStop(0, "#ff6060")
+                    hubGrad.addColorStop(1, "#5a0000")
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, 16, 0, Math.PI * 2)
+                    ctx.fillStyle = hubGrad
+                    ctx.fill()
+                    ctx.strokeStyle = "#200"
+                    ctx.lineWidth = 2
+                    ctx.stroke()
+                }
             }
         }
     }

@@ -6,11 +6,12 @@ Window {
     height: 560
     visible: true
     title: "Speed Dial Demo"
-    color: "grey"
+    color: "#0d0d14"
 
     Rectangle {
         anchors.fill: parent
         anchors.margins: (parent.height+parent.width)/20
+        color: "transparent"
 
         SpeedDial {
             id: speedDial
