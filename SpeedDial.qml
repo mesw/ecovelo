@@ -29,10 +29,28 @@ Item {
     property color needleBorderColor: "black"
     property bool showDurationRing: true
 
+    // Fuel consumption coefficients: FC(v) = fuelAlpha/v + fuelBeta + fuelGamma*v^2  [L/100km]
+    property real fuelAlpha: 0
+    property real fuelBeta: 0
+    property real fuelGamma: 0
+    readonly property bool hasFuel: fuelAlpha > 0 || fuelBeta > 0 || fuelGamma > 0
+
     readonly property int tickCount: Math.round((maximumValue - minimumValue) / stepSize) + 1
 
     // The five speed multipliers for the duration ring
     readonly property var durationFactors: [0.50, 0.75, 1.0, 1.25, 1.50]
+
+    function fuelRate(speed) {
+        if (speed <= 0) return 0
+        return fuelAlpha / speed + fuelBeta + fuelGamma * speed * speed
+    }
+
+    function formatFuel(speed) {
+        if (!hasFuel || speed <= 0) return ""
+        var rate = fuelRate(speed)
+        if (!isFinite(rate) || rate <= 0) return ""
+        return rate.toFixed(1) + "L/100"
+    }
 
     function formatDuration(minutes) {
         if (!isFinite(minutes) || minutes <= 0)
@@ -84,16 +102,28 @@ Item {
 
             x: centerX + ringRadius * Math.cos(angleRad) - width / 2
             y: centerY + ringRadius * Math.sin(angleRad) - height / 2
-            width: durationText.implicitWidth
-            height: durationText.implicitHeight
+            width: Math.max(durationText.implicitWidth, fuelText.implicitWidth)
+            height: durationText.implicitHeight + (root.hasFuel ? fuelText.implicitHeight + 2 : 0)
 
             Text {
                 id: durationText
-                anchors.centerIn: parent
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
                 text: root.formatDuration(durationMinutes)
                 font.pixelSize: 13
                 font.bold: index === 2
                 color: "white"
+            }
+
+            Text {
+                id: fuelText
+                anchors.top: durationText.bottom
+                anchors.topMargin: 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.formatFuel(factorSpeed)
+                font.pixelSize: 10
+                color: index === 2 ? "#ff8080" : "#888888"
+                visible: root.hasFuel
             }
         }
     }

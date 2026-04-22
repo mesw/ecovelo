@@ -18,6 +18,7 @@ qt_add_qml_module(appecovelo
         Main.qml
         SpeedDial.qml
         DistanceSlider.qml
+        VehicleSelector.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
